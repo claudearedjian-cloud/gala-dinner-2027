@@ -273,3 +273,98 @@ $("#admResList").addEventListener("click", async (e) => {
     btn.disabled = false;
   }
 });
+
+/* ---------- Floor Plan PDF (print-to-PDF) ---------- */
+$("#pdfBtn").addEventListener("click", () => {
+  if (!layoutData) return;
+  const L = layoutData.layout;
+  const ev = L.event || {};
+  const rm = L.room || { width: 32, height: 20 };
+  const st = L.stage;
+  const ts = L.tableStyle || {};
+  const rTable = (ts.diameter || 1.8) / 2;
+  const rSeat = ts.seatDistance || 1.28;
+  const rChair = ts.chairRadius || 0.2;
+  const takenMap = layoutData.taken || {};
+
+  let svg = `<svg viewBox="-1 -1 ${rm.width + 2} ${rm.height + 2}" style="width:100%;max-height:82vh;display:block;margin:0 auto">`;
+  svg += `<rect x="0" y="0" width="${rm.width}" height="${rm.height}" fill="#ffffff" stroke="#333" stroke-width="0.1"/>`;
+  if (st) {
+    svg += `<rect x="${st.x}" y="${st.y}" width="${st.width}" height="${st.height}" fill="#f1f5f9" stroke="#475569" stroke-width="0.08" stroke-dasharray="0.4 0.25"/>`;
+    svg += `<text x="${st.x + st.width / 2}" y="${st.y + st.height / 2 + 0.25}" font-size="0.8" font-weight="700" fill="#334155" text-anchor="middle">${esc(st.label || "STAGE")}</text>`;
+  }
+  for (const t of L.tables || []) {
+    const taken = new Set(takenMap[t.id] || []);
+    const free = t.seats - taken.size;
+    const stroke = free === 0 ? "#dc2626" : (free < t.seats ? "#d97706" : "#16a34a");
+    svg += `<g transform="translate(${t.x},${t.y})">`;
+    for (let i = 0; i < t.seats; i++) {
+      const ang = (-Math.PI / 2) + (i * 2 * Math.PI) / t.seats;
+      const cx = Math.cos(ang) * rSeat;
+      const cy = Math.sin(ang) * rSeat;
+      const fill = taken.has(i) ? "#ef4444" : "#22c55e";
+      svg += `<circle cx="${cx.toFixed(3)}" cy="${cy.toFixed(3)}" r="${rChair}" fill="${fill}" stroke="#111" stroke-width="0.03"/>`;
+    }
+    svg += `<circle cx="0" cy="0" r="${rTable}" fill="#ffffff" stroke="${stroke}" stroke-width="0.1"/>`;
+    svg += `<text x="0" y="0.08" font-size="0.52" font-weight="700" fill="#111" text-anchor="middle">${esc(t.id)}</text>`;
+    svg += `<text x="0" y="0.48" font-size="0.3" fill="#475569" text-anchor="middle">${free}/${t.seats} free</text>`;
+    svg += `</g>`;
+  }
+  svg += `</svg>`;
+
+  const w = window.open("", "_blank");
+  if (!w) { toast("Please allow popups to generate the PDF.", true); return; }
+  w.document.write(`<!doctype html><html><head><title>${esc(ev.title || "Floor Plan")}</title>
+    <style>
+      body{font-family:system-ui,sans-serif;margin:18px;color:#111}
+      h1{margin:0 0 4px;font-size:18px}
+      .meta{color:#475569;font-size:13px;margin-bottom:10px}
+      .leg{display:flex;gap:16px;font-size:12px;margin-bottom:8px}
+      .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+      @media print{@page{size:landscape;margin:10mm}}
+    </style></head><body>
+    <h1>${esc(ev.title || "Gala Dinner")} — Floor Plan (${layoutData.stats.booked}/${layoutData.stats.total} booked)</h1>
+    <div class="meta">${esc(ev.date || "")} · ${esc(ev.time || "")} · ${esc(ev.venue || "")} · Organized by ${esc(ev.organizer || "")}</div>
+    <div class="leg">
+      <span><i class="dot" style="background:#22c55e"></i>Available seat</span>
+      <span><i class="dot" style="background:#ef4444"></i>Booked seat</span>
+    </div>
+    ${svg}
+    <script>window.onload=()=>setTimeout(()=>window.print(),250);</script>
+    </body></html>`);
+  w.document.close();
+});
+
+/* ---------- Add / Remove Table ---------- */
+$("#addTblBtn").addEventListener("click", async () => {
+  const nextNum = (layoutData?.layout?.tables?.length || 0) + 1;
+  const id = prompt("New table ID (e.g. T" + nextNum + "):", "T" + nextNum);
+  if (!id) return;
+  const x = prompt("X position in meters (room width is " + (layoutData?.layout?.room?.width || 31.65) + "m):", "15");
+  if (x === null) return;
+  const y = prompt("Y position in meters (room height is " + (layoutData?.layout?.room?.height || 20.42) + "m):", "10");
+  if (y === null) return;
+  const seats = prompt("Number of seats:", "12");
+  if (seats === null) return;
+  try {
+    await post("/api/admin/table/add", { id: id.trim(), x: parseFloat(x), y: parseFloat(y), seats: parseInt(seats, 10) });
+    toast("Added table " + id.trim());
+    await loadAll();
+  } catch (err) {
+    toast(err.message, true);
+  }
+});
+
+$("#admRemoveTbl").addEventListener("click", async () => {
+  const tid = $("#admTblTitle").textContent.replace("Table ", "").trim();
+  if (!tid) return;
+  if (!confirm("Remove table " + tid + " from the floor plan?")) return;
+  try {
+    await post("/api/admin/table/remove", { id: tid });
+    $("#tblModal").classList.add("hidden");
+    toast("Removed table " + tid);
+    await loadAll();
+  } catch (err) {
+    toast(err.message, true);
+  }
+});

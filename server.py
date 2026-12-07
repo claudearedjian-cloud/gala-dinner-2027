@@ -423,6 +423,50 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(200, {"ok": True})
             return
 
+        if path == "/api/admin/table/add":
+            self.require_auth()
+            if method != "POST":
+                raise ApiError(405, "Method not allowed.")
+            b = self.read_json()
+            tid = str(b.get("id", "")).strip()
+            if not tid:
+                raise ApiError(400, "Table ID is required (e.g. T21).")
+            try:
+                x = float(b.get("x", 0))
+                y = float(b.get("y", 0))
+                seats = int(b.get("seats", 12))
+            except (TypeError, ValueError):
+                raise ApiError(400, "Invalid x, y, or seats.")
+            if seats < 1 or seats > 24:
+                raise ApiError(400, "Seats must be between 1 and 24.")
+            cfg = load_layout()
+            if any(t["id"] == tid for t in cfg.get("tables", [])):
+                raise ApiError(409, f"Table {tid} already exists.")
+            cfg.setdefault("tables", []).append({"id": tid, "x": x, "y": y, "seats": seats})
+            LAYOUT_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+            self.send_json(200, {"ok": True})
+            return
+
+        if path == "/api/admin/table/remove":
+            self.require_auth()
+            if method != "POST":
+                raise ApiError(405, "Method not allowed.")
+            b = self.read_json()
+            tid = str(b.get("id", "")).strip()
+            if not tid:
+                raise ApiError(400, "Table ID is required.")
+            taken = taken_map()
+            if taken.get(tid):
+                raise ApiError(409, f"Table {tid} has active bookings. Cancel them first.")
+            cfg = load_layout()
+            before = len(cfg.get("tables", []))
+            cfg["tables"] = [t for t in cfg.get("tables", []) if t["id"] != tid]
+            if len(cfg["tables"]) == before:
+                raise ApiError(404, f"Table {tid} not found.")
+            LAYOUT_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+            self.send_json(200, {"ok": True})
+            return
+
         if path == "/api/admin/export.csv":
             self.require_auth()
             if method != "GET":

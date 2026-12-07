@@ -44,8 +44,11 @@
   <!-- Tables overview -->
   <section class="plan-card hidden" id="tablesCard">
     <div class="plan-head">
-      <h2>Tables <span class="badge" id="tblBadge">26</span></h2>
-      <span class="fine" style="margin:0">Click any table to view its chairs &amp; reservations</span>
+      <h2>Tables <span class="badge" id="tblBadge">20</span></h2>
+      <div class="list-actions">
+        <button class="ghost small" id="pdfBtn">Floor Plan PDF</button>
+        <button class="ghost small" id="addTblBtn">+ Add Table</button>
+      </div>
     </div>
     <div class="tbl-grid" id="tblGrid"></div>
   </section>
@@ -85,7 +88,10 @@
         <svg id="admDetail" viewBox="-2 -2 4 4" aria-label="Table seats"></svg>
       </div>
       <div class="adm-res">
-        <h4>Reservations at this table</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h4 style="margin:0">Reservations at this table</h4>
+          <button class="danger small" id="admRemoveTbl">Remove Table</button>
+        </div>
         <div id="admResList"></div>
       </div>
     </div>
