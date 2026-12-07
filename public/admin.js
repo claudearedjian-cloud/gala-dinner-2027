@@ -187,10 +187,11 @@ function renderTablesGrid() {
   grid.innerHTML = tables.map((t) => {
     const taken = (takenMap[t.id] || []).length;
     const cls = taken === 0 ? "free" : (taken >= t.seats ? "full" : "partial");
-    return `<button class="tbl-btn ${cls}" data-tid="${esc(t.id)}">
+    return `<div class="tbl-btn ${cls}" data-tid="${esc(t.id)}" role="button" tabindex="0" title="Click to inspect table ${esc(t.id)}">
+      <button class="tbl-del" data-del="${esc(t.id)}" title="Remove table ${esc(t.id)}" aria-label="Remove table ${esc(t.id)}">&times;</button>
       <span class="tid-b">${esc(t.id)}</span>
       <span class="tstat">${taken} / ${t.seats} booked</span>
-    </button>`;
+    </div>`;
   }).join("");
 }
 

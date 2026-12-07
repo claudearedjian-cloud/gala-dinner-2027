@@ -661,6 +661,7 @@ code {
   gap: 8px;
 }
 .tbl-btn {
+  position: relative;
   background: #0f131a;
   border: 1px solid var(--border2);
   border-radius: 10px;
@@ -670,6 +671,24 @@ code {
   text-align: center;
   transition: border-color .15s, transform .1s;
 }
+.tbl-del {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  line-height: 1;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s, background .15s, color .15s;
+}
+.tbl-btn:hover .tbl-del { opacity: 1; }
+.tbl-del:hover { background: var(--red); color: #fff; }
 .tbl-btn:hover { border-color: var(--gold); transform: translateY(-1px); }
 .tbl-btn .tid-b { display: block; font-weight: 700; font-size: .95rem; }
 .tbl-btn .tstat { display: block; font-size: .74rem; color: var(--muted); margin-top: 2px; }
