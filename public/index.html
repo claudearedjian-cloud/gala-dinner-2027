@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Gala Dinner — Seat Reservation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8b923'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%230e1014'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1 id="eventTitle">Dinner Reservation</h1>
+      <div class="sub" id="eventMeta">Loading…</div>
+    </div>
+  </div>
+  <div class="cap">
+    <div class="cap-text"><strong id="bookedTxt">–</strong> / <span id="totalTxt">–</span> seats booked</div>
+    <div class="bar"><div id="capFill"></div></div>
+  </div>
+  <a class="staff" href="/admin" title="Staff area">Staff</a>
+</header>
+
+<main>
+  <section class="plan-card">
+    <div class="plan-head">
+      <h2>Restaurant floor plan</h2>
+      <div class="legend">
+        <span class="chip"><i class="dot free"></i>Available</span>
+        <span class="chip"><i class="dot partial"></i>Partially booked</span>
+        <span class="chip"><i class="dot full"></i>Fully booked</span>
+        <span class="chip"><i class="dot sel"></i>Your table</span>
+      </div>
+    </div>
+
+    <div class="plan-wrap" id="planWrap">
+      <svg id="plan" role="img" aria-label="Interactive restaurant floor plan"></svg>
+      <div class="zoomers">
+        <button id="zin" aria-label="Zoom in">+</button>
+        <button id="zout" aria-label="Zoom out">−</button>
+        <button id="zfit" aria-label="Reset view">⌂</button>
+      </div>
+      <div class="loading" id="planLoading">Loading floor plan…</div>
+    </div>
+
+    <p class="hint">Tap a table to see its chairs, pick your seats, then enter your details. Drag to move around, scroll or pinch to zoom.</p>
+    <p class="organizer">Organized by <b>Armenian Community Center – Jbeil</b> &nbsp;·&nbsp; <b>Byblos Palace Restaurant</b></p>
+  </section>
+</main>
+
+<!-- Table / booking modal -->
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="tableTitle">
+  <div class="sheet">
+    <button class="x" id="closeModal" aria-label="Close">×</button>
+
+    <div id="pickView">
+      <h3 id="tableTitle">Table</h3>
+      <p class="sub" id="tableSub"></p>
+
+      <div class="detail-wrap">
+        <svg id="detail" viewBox="-2.1 -2.1 4.2 4.2" role="img" aria-label="Table seats"></svg>
+      </div>
+
+      <div class="selcount" id="selCount">0 seats selected</div>
+
+      <form id="bookForm" novalidate>
+        <label>Full name *
+          <input id="fName" type="text" autocomplete="name" placeholder="Jane Doe" maxlength="80" />
+        </label>
+        <label>Phone *
+          <input id="fPhone" type="tel" autocomplete="tel" placeholder="+961 3 000 000" maxlength="25" />
+        </label>
+        <label>Email
+          <input id="fEmail" type="email" autocomplete="email" placeholder="optional" maxlength="120" />
+        </label>
+        <label>Special requests
+          <textarea id="fNotes" rows="2" maxlength="300" placeholder="Allergies, birthday, seating wishes…"></textarea>
+        </label>
+        <p class="err hidden" id="formErr"></p>
+        <button type="submit" class="primary" id="submitBtn" disabled>Confirm reservation</button>
+        <p class="fine">One booking = seats at a single table. Groups larger than one table? Book twice.</p>
+      </form>
+    </div>
+
+    <div id="successView" class="hidden">
+      <div class="bigcheck" aria-hidden="true">✓</div>
+      <h3>Reservation confirmed!</h3>
+      <p class="sub">A seat (or seats) at <strong id="sucTable">–</strong> is now held for you.</p>
+      <div class="ticket">
+        <div class="ref" id="sucRef">–</div>
+        <div class="row"><span>Guest</span><b id="sucName">–</b></div>
+        <div class="row"><span>Table</span><b id="sucTable2">–</b></div>
+        <div class="row"><span>Seats</span><b id="sucSeats">–</b></div>
+        <div class="row"><span>Party size</span><b id="sucParty">–</b></div>
+        <div class="row"><span>When</span><b id="sucWhen">–</b></div>
+        <div class="row"><span>Where</span><b id="sucWhere">–</b></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="icsBtn">Add to calendar</button>
+        <button class="ghost" id="doneBtn">Done</button>
+      </div>
+      <p class="fine">Keep your reference code — show it at the entrance.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
