@@ -46,8 +46,17 @@ class ApiError(Exception):
 
 
 def load_layout():
-    with open(LAYOUT_PATH, "r", encoding="utf-8") as f:
+    live = os.path.join(DATA_DIR, "layout.json")
+    path = live if os.path.exists(live) else LAYOUT_PATH
+    with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def save_layout(cfg):
+    os.makedirs(DATA_DIR, exist_ok=True)
+    live = os.path.join(DATA_DIR, "layout.json")
+    with open(live, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
 
 
 def get_db():
@@ -443,7 +452,7 @@ class Handler(BaseHTTPRequestHandler):
             if any(t["id"] == tid for t in cfg.get("tables", [])):
                 raise ApiError(409, f"Table {tid} already exists.")
             cfg.setdefault("tables", []).append({"id": tid, "x": x, "y": y, "seats": seats})
-            LAYOUT_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+            save_layout(cfg)
             self.send_json(200, {"ok": True})
             return
 
@@ -463,7 +472,7 @@ class Handler(BaseHTTPRequestHandler):
             cfg["tables"] = [t for t in cfg.get("tables", []) if t["id"] != tid]
             if len(cfg["tables"]) == before:
                 raise ApiError(404, f"Table {tid} not found.")
-            LAYOUT_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+            save_layout(cfg)
             self.send_json(200, {"ok": True})
             return
 
